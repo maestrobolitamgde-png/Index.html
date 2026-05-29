@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VG Auto Service - Контроль посещаемости</title>
+<style>
+body{font-family:Arial,sans-serif;background:#111;color:#fff;margin:0;padding:20px}
+.card{max-width:900px;margin:auto;background:#1c1c1c;padding:20px;border-radius:16px}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px}
+button{cursor:pointer}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>VG Auto Service</h1>
+<h3>Контроль посещаемости сотрудников</h3>
+
+<select id="employee"></select>
+<button onclick="mark('Пришел')">Пришёл</button>
+<button onclick="mark('Ушел')">Ушёл</button>
+
+<hr>
+<h3>Вход владельца</h3>
+<input id="login" placeholder="Логин">
+<input id="password" type="password" placeholder="Пароль">
+<button onclick="ownerLogin()">Войти</button>
+
+<div id="owner" style="display:none">
+<h3>Управление сотрудниками</h3>
+<input id="newEmp" placeholder="Имя сотрудника">
+<button onclick="addEmp()">Добавить</button>
+</div>
+</div>
+
+<script>
+let employees=JSON.parse(localStorage.getItem('employees')||'["Иван","Петр"]');
+function refresh(){
+let s=document.getElementById('employee');
+s.innerHTML='';
+employees.forEach(e=>s.innerHTML+=`<option>${e}</option>`);
+localStorage.setItem('employees',JSON.stringify(employees));
+}
+refresh();
+
+function mark(type){
+let emp=document.getElementById('employee').value;
+let used=sessionStorage.getItem('used');
+if(used){alert('Нужно заново открыть приложение через QR');return;}
+let data=JSON.parse(localStorage.getItem('logs')||'[]');
+data.push({emp,type,time:new Date().toLocaleString()});
+localStorage.setItem('logs',JSON.stringify(data));
+sessionStorage.setItem('used','1');
+alert(type+' зафиксирован');
+}
+
+function ownerLogin(){
+if(login.value==='maestro_boli' && password.value==='350396g'){
+document.getElementById('owner').style.display='block';
+}
+}
+function addEmp(){
+employees.push(newEmp.value);
+refresh();
+}
+</script>
+</body>
+</html>
